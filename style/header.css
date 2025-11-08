@@ -1,0 +1,62 @@
+nav {
+    display: flex;
+    justify-content: space-between;
+    align-items: center; /* perfect vertical centering */
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 55px; /* slightly taller for balance */
+    z-index: 1000;
+    padding: 0 16px; /* even left-right padding */
+    border-bottom: 1px solid var(--theme-color);
+    background-color: var(--background-color);
+    box-sizing: border-box;
+}
+
+/* Logo */
+nav .header-logo {
+    height: 45px; /* looks cleaner with new height */
+    width: auto;
+    display: block;
+}
+
+/* Profile picture */
+nav .header-user {
+    width: 45px;
+    height: 45px;
+    border-radius: 50%;
+    object-fit: cover;
+}
+
+/* Ensure profile container centers its image */
+nav > div {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 100%;
+}
+
+
+/* Keep padding under nav */
+.container,
+.screen {
+    padding-top: 80px; /* ✅ don’t remove this */
+}
+
+/* Responsive tweaks for smaller screens */
+@media (max-width: 600px) {
+    nav {
+        height: 50px;
+        padding: 0 12px;
+    }
+
+    nav .header-logo {
+        height: 40px;
+    }
+
+    nav .header-user {
+        width: 40px;
+        height: 40px;
+    }
+}

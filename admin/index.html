@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Firebase Project</title>
+  <link rel="stylesheet" href="../style/color.css" />
+  <link rel="stylesheet" href="./main.css" />
+  <link rel="stylesheet" href="./question-card.css" />
+  <style>
+    /* Add Admin styling */
+    #add-admin {
+      max-width: 400px;
+      margin: 50px auto;
+      background: #0066cc;
+      padding: 20px;
+      border-radius: 10px;
+      color: #fff;
+      text-align: center;
+    }
+
+    #add-admin h1 {
+      margin-bottom: 20px;
+      font-weight: bold;
+      color: #ffcc00;
+    }
+
+    #add-admin label {
+      display: block;
+      text-align: left;
+      margin-top: 10px;
+      margin-bottom: 5px;
+      font-weight: bold;
+    }
+
+    #add-admin input {
+      width: 100%;
+      padding: 10px;
+      border-radius: 20px;
+      border: none;
+      margin-bottom: 15px;
+      font-size: 16px;
+      box-sizing: border-box;
+    }
+
+    #add-admin button {
+      width: 100%;
+      padding: 12px;
+      border: 2px solid #ffcc00;
+      background: transparent;
+      color: #ffcc00;
+      font-size: 16px;
+      border-radius: 20px;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+
+    #add-admin button:hover {
+      background: #ffcc00;
+      color: #000;
+    }
+
+    #add-admin-message {
+      margin-top: 15px;
+      font-size: 14px;
+    }
+
+    .header {
+      text-align: center;
+      margin-top: 20px;
+    }
+
+    .header button {
+      margin: 5px;
+      padding: 10px 15px;
+      cursor: pointer;
+    }
+
+    .selected-tab {
+      background-color: #ffcc00;
+      color: #0066cc;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="header">
+    <button id="create-question-tab-button" class="selected-tab" onclick="createQuestionTab()">Create</button>
+    <button id="edit-question-tab-button" onclick="editQuestionsTab()">Edit</button>
+  </div>
+
+  <!-- Create Question Container -->
+  <div id="create-question">
+    <h1 id="ai-prompt-header">AI settings</h1>
+    <label for="ai-prompt">AI Prompt:</label>
+    <textarea id="ai-prompt" placeholder=""></textarea>
+    <h1 id="create-question-header">CSV question creation</h1>
+    <div class="question-ai-generate">
+      <label for="use-ai">AI refactor and answer suggestion for CSV</label>
+      <input type="checkbox" id="use-ai">
+    </div>
+    <input type="file" id="fileInput" accept=".csv">
+    <p class="csv-example-header">CSV example</p>
+    <p class="csv-example">
+      question,answer1,answer2,answer3,answer4,category,difficulty
+      "Question1","1","2","3","4","test"
+      "Question2","1","2","3","4","test"
+    </p>
+    <div id="csv-file-content">
+      <button onclick="addCsvQuestionsToFirebase()">Add Questions</button>
+      <div id="csv-file-content-container">Loading...</div>
+      <template id="csv-question-template">
+        <div class="question-card">
+          <h3 class="question-name"></h3>
+          <p>Question:</p>
+          <p class="question-text"></p>
+          <p>Answer:</p>
+          <ul class="answers-list"></ul>
+          <p>Category:</p>
+          <p class="question-category"></p>
+          <p>Difficulty:</p>
+          <p class="question-difficulty"></p>
+        </div>
+      </template>
+    </div>
+
+    <h1 id="create-question-header">Create question</h1>
+    <form id="create-question-form">
+      <input id="question-id" type="text" style="display: none;">
+      <label for="question">Question:</label>
+      <textarea id="question" placeholder=""></textarea>
+      <label for="answer1">Answer 1 (correct answer):</label>
+      <textarea id="answer1" placeholder=""></textarea>
+      <label for="answer2">Answer 2:</label>
+      <textarea id="answer2" placeholder=""></textarea>
+      <label for="answer3">Answer 3:</label>
+      <textarea id="answer3" placeholder=""></textarea>
+      <label for="answer4">Answer 4:</label>
+      <textarea id="answer4" placeholder=""></textarea>
+      <button id="ai-button" type="button">AI refactor and answer suggestion</button>
+
+      <label for="category">Category:</label>
+      <select id="category"></select>
+      <div id="add-category">
+        <input type="text" id="new-category" placeholder="New Category Name">
+      </div>
+      <label for="difficulty">Difficulty:</label>
+      <select id="difficulty">
+        <option value="easy" selected>Easy</option>
+        <option value="medium">Medium</option>
+        <option value="hard">Hard</option>
+      </select>
+      <button id="create-question-button" type="submit" onclick="createQuestion(event)">Add Question</button>
+    </form>
+  </div>
+
+  <!-- Edit Questions Container -->
+  <div id="edit-questions" style="display:none;">
+    <h1>Edit questions</h1>
+    <label for="category-select">Select Category:</label>
+    <select id="category-select">
+      <option value="allCategories">All Categories</option>
+    </select>
+    <button onclick="deleteCategory()">Delete Category</button>
+    <div id="questions-container"></div>
+    <template id="question-template">
+      <div class="question-card">
+        <h3 class="question-name"></h3>
+        <p>Question:</p>
+        <p class="question-text"></p>
+        <p>Answers:</p>
+        <details>
+          <summary>Click to Toggle</summary>
+          <ul class="answers-list"></ul>
+        </details>
+        <p>Category:</p>
+        <p class="question-category"></p>
+        <p>Difficulty:</p>
+        <p class="question-difficulty"></p>
+        <div class="question-buttons-folder">
+          <button class="edit-button">Edit</button>
+          <button class="delete-button">Delete</button>
+        </div>
+      </div>
+    </template>
+  </div>
+
+  <!-- Firebase Scripts -->
+  <script src="https://www.gstatic.com/firebasejs/9.0.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.0.0/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.0.0/firebase-firestore-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.0.0/firebase-storage-compat.js"></script>
+
+  <!-- Your Config and Other Scripts -->
+  <script src="./chatgptConfig.js"></script>
+  <script src="./../src/firebaseConfig.js"></script>
+  <script src="./createQuestion.js"></script>
+  <script src="./getQuestions.js"></script>
+  <script src="./editQuestion.js"></script>
+  <script src="./main.js"></script>
+  <script src="./aiSuggestion.js"></script>
+  <script src="./addAdmin.js"></script>
+</body>
+
+</html>
